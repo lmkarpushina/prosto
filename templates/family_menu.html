@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="box">
+  <h2>Меню семьи</h2>
+  {% if family %}
+    <p>Owner: {{ family['owner'] }}</p>
+    <p>ID: {{ family['id'] }}</p>
+  {% else %}
+    <p>Вы не в семье</p>
+  {% endif %}
+  <p><a href="{{ url_for('main') }}"><button>Назад</button></a></p>
+</div>
+{% endblock %}

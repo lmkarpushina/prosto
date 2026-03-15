@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="box">
+  <h2>Твой питомец</h2>
+  <p>Уровень питомца: {{ user['pet_level'] }}</p>
+  <p>Баллы: {{ user['points'] }}</p>
+  <p><a href="{{ url_for('main') }}"><button>Назад</button></a></p>
+</div>
+{% endblock %}

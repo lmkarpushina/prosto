@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Настройки</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h2>Настройки профиля</h2>
+
+    <form method="POST">
+        <label>Выберите цвет профиля:</label><br>
+        <div style="display: flex; gap: 10px; margin: 10px 0;">
+            <label><input type="radio" name="color" value="#f9c6c9" {% if color == '#f9c6c9' %}checked{% endif %}> <span style="background-color:#f9c6c9;width:30px;height:30px;display:inline-block;border-radius:50%;"></span></label>
+            <label><input type="radio" name="color" value="#c6e2f9" {% if color == '#c6e2f9' %}checked{% endif %}> <span style="background-color:#c6e2f9;width:30px;height:30px;display:inline-block;border-radius:50%;"></span></label>
+            <label><input type="radio" name="color" value="#d3f9c6" {% if color == '#d3f9c6' %}checked{% endif %}> <span style="background-color:#d3f9c6;width:30px;height:30px;display:inline-block;border-radius:50%;"></span></label>
+            <label><input type="radio" name="color" value="#f9e6c6" {% if color == '#f9e6c6' %}checked{% endif %}> <span style="background-color:#f9e6c6;width:30px;height:30px;display:inline-block;border-radius:50%;"></span></label>
+        </div>
+
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <br>
+    <a href="{{ url_for('main') }}">Назад</a>
+</body>
+</html>

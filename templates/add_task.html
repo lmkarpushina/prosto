@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="box">
+  <h2>Добавить задачу</h2>
+  <form method="post">
+    <input class="form-input" name="title" placeholder="Название" required><br>
+    <input class="form-input" name="points" type="number" placeholder="Баллы" required><br>
+    <input class="form-input" name="deadline_text" placeholder="Дедлайн (опционально)"><br>
+    <label>Быстрый выбор дедлайна:</label><br>
+    <select name="quick_deadline" class="form-input">
+      <option value="">—</option>
+      {% for q in quicks %}
+      <option value="{{ q }}">{{ q }}</option>
+      {% endfor %}
+    </select><br>
+    <label><input type="checkbox" name="urgent"> Срочная (назначается сразу)</label><br><br>
+    <button type="submit">Готово</button>
+  </form>
+  <p><a href="{{ url_for('main') }}">Назад</a></p>
+</div>
+{% endblock %}

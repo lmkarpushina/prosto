@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="box">
+  <h2>{{ task['title'] }}</h2>
+  <p><b>Баллы:</b> {{ task['points'] }}</p>
+  <p><b>Дедлайн:</b> {{ task['deadline_text'] or '—' }}</p>
+  <p><b>Назначена:</b> {{ task['assigned_to'] or 'никому' }}</p>
+  {% if not task['assigned_to'] %}
+    <p><a href="{{ url_for('take_task', task_id=task['id']) }}"><button>Приступить к выполнению</button></a></p>
+  {% endif %}
+  <p><a href="{{ url_for('main') }}">Назад</a></p>
+</div>
+{% endblock %}

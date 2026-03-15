@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="box">
+  <h2>Семья {{ family_name }}</h2>
+  <p><b>Статус:</b> {{ role or '—' }} &nbsp;&nbsp; <b>Баллы:</b> {{ points }}</p>
+  <p>Цвет профиля: <span class="profile-color" data-color="{{ color | default('#8ecae6') }}"></span></p>
+
+  <div style="margin-top:12px;">
+    <a href="{{ url_for('my_tasks') }}"><button>Мои задачи</button></a>
+    <a href="{{ url_for('add_task') }}"><button>Добавить задачу</button></a>
+    <a href="{{ url_for('family_menu') }}"><button>Меню семьи</button></a>
+    <a href="{{ url_for('settings') }}"><button>Настройки</button></a>
+    <a href="{{ url_for('logout') }}"><button>Выйти</button></a>
+  </div>
+</div>
+
+<div class="box">
+  <h3>Общий список задач</h3>
+  {% if tasks %}
+    {% for t in tasks %}
+      <div class="task">
+        <b>{{ t['title'] }}</b> — {{ t['points'] }} баллов
+        <div class="small">Дедлайн: {{ t['deadline_text'] or 'без срока' }} {% if t['urgent'] %}• Срочно{% endif %}</div>
+        <p>
+          <a href="{{ url_for('task_view', task_id=t['id']) }}">Подробно</a>
+          {% if role != 'Глава семьи' %}
+            • <a href="{{ url_for('take_task', task_id=t['id']) }}">Взять</a>
+          {% endif %}
+        </p>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>Пока нет задач</p>
+  {% endif %}
+</div>
+{% endblock %}

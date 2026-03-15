@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="box">
+  <h2>Создать или присоединиться к семье</h2>
+  <p>
+    <a href="{{ url_for('create_family') }}"><button>Создать семью</button></a>
+    <a href="{{ url_for('join_family') }}"><button>Войти в семью</button></a>
+  </p>
+  <p><a href="{{ url_for('logout') }}">Выйти</a></p>
+</div>
+{% endblock %}
