@@ -1,12 +1,16 @@
 {% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
 {% block content %}
-<div class="box">
-  <h2>Вход</h2>
-  <form method="post">
-    <input class="form-input" name="login" placeholder="Логин" required><br>
-    <input class="form-input" type="password" name="password" placeholder="Пароль" required><br>
-    <button type="submit">Войти</button>
-  </form>
-  <p><a href="{{ url_for('register') }}">Регистрация</a></p>
-</div>
+<section class="centered-panel">
+  <div class="card form-card">
+    <span class="eyebrow">Возвращение</span>
+    <h2>Вход в аккаунт</h2>
+    <form method="post" class="form-grid">
+      <input class="form-input" name="login" placeholder="Логин" required>
+      <input class="form-input" type="password" name="password" placeholder="Пароль" required>
+      <button class="button" type="submit">Войти</button>
+    </form>
+    <p class="muted">Еще нет аккаунта? <a class="text-link" href="{{ url_for('register') }}">Зарегистрироваться</a></p>
+  </div>
+</section>
 {% endblock %}

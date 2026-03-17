@@ -1,36 +1,220 @@
 {% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
 {% block content %}
-<div class="box">
-  <h2>Семья {{ family_name }}</h2>
-  <p><b>Статус:</b> {{ role or '—' }} &nbsp;&nbsp; <b>Баллы:</b> {{ points }}</p>
-  <p>Цвет профиля: <span class="profile-color" data-color="{{ color | default('#8ecae6') }}"></span></p>
-
-  <div style="margin-top:12px;">
-    <a href="{{ url_for('my_tasks') }}"><button>Мои задачи</button></a>
-    <a href="{{ url_for('add_task') }}"><button>Добавить задачу</button></a>
-    <a href="{{ url_for('family_menu') }}"><button>Меню семьи</button></a>
-    <a href="{{ url_for('settings') }}"><button>Настройки</button></a>
-    <a href="{{ url_for('logout') }}"><button>Выйти</button></a>
-  </div>
-</div>
-
-<div class="box">
-  <h3>Общий список задач</h3>
-  {% if tasks %}
-    {% for t in tasks %}
-      <div class="task">
-        <b>{{ t['title'] }}</b> — {{ t['points'] }} баллов
-        <div class="small">Дедлайн: {{ t['deadline_text'] or 'без срока' }} {% if t['urgent'] %}• Срочно{% endif %}</div>
-        <p>
-          <a href="{{ url_for('task_view', task_id=t['id']) }}">Подробно</a>
-          {% if role != 'Глава семьи' %}
-            • <a href="{{ url_for('take_task', task_id=t['id']) }}">Взять</a>
-          {% endif %}
-        </p>
+<section class="dashboard-grid">
+  <div class="card hero-summary">
+    <div>
+      <span class="eyebrow">Профиль</span>
+      <h1>{{ user['login'] }}</h1>
+      <p class="lead compact">
+        {% if family %}
+          Семья #{{ family['id'] }}{% if family['owner'] %}, создал {{ family['owner'] }}{% endif %}
+        {% else %}
+          Вы пока не состоите в семье
+        {% endif %}
+      </p>
+    </div>
+    <div class="profile-chip" style="--profile-color: {{ user['color'] or '#a8e05f' }}">
+      <span class="profile-chip__dot"></span>
+      <span>{{ 'Глава семьи' if user['is_head'] else 'Участник семьи' }}</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <strong>{{ user['points'] }}</strong>
+        <span>Баллов</span>
       </div>
-    {% endfor %}
+      <div class="stat-card">
+        <strong>{{ user['pet_level'] }}</strong>
+        <span>Уровень питомца</span>
+      </div>
+      <div class="stat-card">
+        <strong>{{ members|length if members else 0 }}</strong>
+        <span>Участников</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card pet-card">
+    <span class="eyebrow">Питомец</span>
+    <div class="pet-scene {{ pet_stage['css'] }}">
+      <div class="pet-orb">
+        <span class="pet-emoji">{{ pet_stage['emoji'] }}</span>
+      </div>
+    </div>
+    <h3>{{ pet_stage['name'] }}</h3>
+    <p class="muted">{{ pet_stage['subtitle'] }}</p>
+    <div class="pet-progress">
+      <div class="pet-progress__head">
+        <strong>До уровня {{ user['progress']['level'] + 1 }}</strong>
+        <span>{{ user['progress']['points_into_level'] }}/10 баллов</span>
+      </div>
+      <div class="pet-progress__bar">
+        <span style="width: {{ user['progress']['progress_percent'] }}%"></span>
+      </div>
+      <div class="pet-progress__meta">
+        <span>Новый уровень каждые 10 баллов</span>
+        <span>До следующего уровня: {{ user['progress']['points_to_next_level'] }}</span>
+      </div>
+      <div class="pet-progress__meta">
+        {% if pet_stage['next_stage_name'] %}
+          <span>Следующая форма: {{ pet_stage['next_stage_name'] }}</span>
+          <span>Через {{ pet_stage['levels_to_next_stage'] }} ур.</span>
+        {% else %}
+          <span>Финальная форма открыта</span>
+        {% endif %}
+      </div>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('pet') }}">Открыть питомца</a>
+  </div>
+</section>
+
+{% if family %}
+<section class="dashboard-grid">
+  <div class="card">
+    <div class="info-panel info-panel--tight">
+      <strong>Памятка по баллам</strong>
+      <div class="info-chips">
+        <span class="pill">10 баллов = 1 уровень</span>
+        <span class="pill">3 уровня = новая форма</span>
+      </div>
+    </div>
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Список дел</span>
+        <h2>Свободные задачи</h2>
+      </div>
+      {% if user['is_head'] %}
+        <a class="button" href="{{ url_for('add_task') }}">Добавить дело</a>
+      {% endif %}
+    </div>
+
+    {% if tasks %}
+      <div class="stack-list">
+        {% for task in tasks %}
+          <article class="task-card {% if task['urgent'] %}task-card--urgent{% endif %}">
+            <div class="task-card__meta">
+              <span class="pill">{{ task['points'] }} баллов</span>
+              {% if task['deadline_ts'] %}
+                <span class="pill pill-soft" data-countdown="{{ task['deadline_ts'] }}">Считаем время...</span>
+              {% elif task['deadline_text'] %}
+                <span class="pill pill-soft">{{ task['deadline_text'] }}</span>
+              {% endif %}
+              {% if task['urgent'] %}<span class="pill pill-alert">Срочно</span>{% endif %}
+            </div>
+            <h3>{{ task['title'] }}</h3>
+            <p class="muted">Добавил: {{ task['created_by'] or 'глава семьи' }}</p>
+            <div class="button-row">
+              <a class="button button-secondary" href="{{ url_for('task_view', task_id=task['id']) }}">Подробнее</a>
+              <a class="button" href="{{ url_for('take_task', task_id=task['id']) }}">Взять</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">Сейчас свободных задач нет. Можно добавить новое семейное дело.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Семья</span>
+        <h2>Рейтинг участников</h2>
+      </div>
+      <a class="button button-secondary" href="{{ url_for('family_menu') }}">Управление семьёй</a>
+    </div>
+
+    <div class="member-list">
+      {% for member in members %}
+        <div class="member-card">
+          <div class="member-card__title">
+            <span class="avatar-dot" style="--profile-color: {{ member['color'] or '#a8e05f' }}"></span>
+            <strong>{{ member['login'] }}</strong>
+          </div>
+          <div class="member-card__meta">
+            <span>{{ member['points'] }} баллов</span>
+            <span>Уровень {{ member['pet_level'] }}</span>
+            <span>{{ 'Глава семьи' if member['is_head'] else 'Участник' }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if user['is_head'] %}
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Проверка</span>
+      <h2>Задачи на подтверждение</h2>
+    </div>
+  </div>
+
+  {% if pending_reviews %}
+    <div class="stack-list">
+      {% for task in pending_reviews %}
+        <article class="task-card {% if task['urgent'] %}task-card--urgent{% endif %}">
+          <div class="task-card__meta">
+            <span class="pill">{{ task['points'] }} баллов</span>
+            <span class="pill">От {{ task['assigned_to'] }}</span>
+            {% if task['deadline_ts'] %}
+              <span class="pill pill-soft" data-countdown="{{ task['deadline_ts'] }}">Считаем время...</span>
+            {% elif task['deadline_text'] %}
+              <span class="pill pill-soft">{{ task['deadline_text'] }}</span>
+            {% endif %}
+          </div>
+          <h3>{{ task['title'] }}</h3>
+          <p class="muted">Участник отметил задачу как выполненную и ждёт подтверждения.</p>
+          <div class="button-row">
+            <a class="button button-secondary" href="{{ url_for('task_view', task_id=task['id']) }}">Подробнее</a>
+            <form method="post" action="{{ url_for('reject_task', task_id=task['id']) }}">
+              <button class="button button-secondary" type="submit">Вернуть</button>
+            </form>
+            <form method="post" action="{{ url_for('approve_task', task_id=task['id']) }}">
+              <button class="button" type="submit">Подтвердить</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
   {% else %}
-    <p>Пока нет задач</p>
+    <div class="empty-state">Сейчас нет задач, ожидающих подтверждения главы семьи.</div>
   {% endif %}
-</div>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Награды</span>
+      <h2>Личные достижения</h2>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('family_menu') }}">Добавить награду</a>
+  </div>
+
+  {% if personal_achievements %}
+    <div class="achievement-grid">
+      {% for achievement in personal_achievements %}
+        <article class="achievement-card {% if achievement['unlocked'] %}achievement-card--unlocked{% endif %}">
+          <span class="pill">Уровень {{ achievement['target_level'] }}</span>
+          <h3>{{ achievement['title'] }}</h3>
+          <small>{{ 'Получено' if achievement['unlocked'] else 'Ещё впереди' }}</small>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">Личных достижений пока нет. Глава семьи может назначить первую награду именно вам.</div>
+  {% endif %}
+</section>
+{% else %}
+<section class="card empty-state-panel">
+  <h2>Подключите семейное пространство</h2>
+  <p class="lead compact">Когда вы создадите семью или присоединитесь к ней, здесь появятся задачи, рейтинг и достижения.</p>
+  <div class="button-row">
+    <a class="button" href="{{ url_for('create_family') }}">Создать семью</a>
+    <a class="button button-secondary" href="{{ url_for('join_family') }}">Войти по коду</a>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

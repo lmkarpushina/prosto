@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Подтверждение выхода{% endblock %}
+{% block content %}
+<section class="centered-panel">
+  <div class="card form-card">
+    <span class="eyebrow">Подтверждение</span>
+    <h2>Выйти из аккаунта?</h2>
+    <p class="lead compact">Сначала проверьте, что действительно хотите завершить текущую сессию.</p>
+    <div class="button-row">
+      <a class="button" href="{{ url_for('logout') }}">Выйти</a>
+      <a class="button button-secondary" href="{{ url_for('main') }}">Отмена</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

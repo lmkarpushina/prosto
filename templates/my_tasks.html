@@ -1,18 +1,53 @@
 {% extends 'base.html' %}
+{% block title %}Мои дела{% endblock %}
 {% block content %}
-<div class="box">
-  <h2>Мои задачи</h2>
+<section class="card">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">Личный список</span>
+      <h2>Мои текущие дела</h2>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('main') }}">На главную</a>
+  </div>
+
   {% if tasks %}
-    {% for t in tasks %}
-      <div class="task">
-        <b>{{ t['title'] }}</b> — {{ t['points'] }} баллов
-        <div class="small">Дедлайн: {{ t['deadline_text'] or 'без срока' }}</div>
-        <p><a href="{{ url_for('complete_task', task_id=t['id']) }}"><button>✅ Выполнено</button></a></p>
-      </div>
-    {% endfor %}
+    <div class="stack-list">
+      {% for task in tasks %}
+        <article class="task-card {% if task['urgent'] %}task-card--urgent{% endif %}">
+          <div class="task-card__meta">
+            <span class="pill">{{ task['points'] }} баллов</span>
+            {% if task['deadline_ts'] %}
+              <span class="pill pill-soft" data-countdown="{{ task['deadline_ts'] }}">Считаем время...</span>
+            {% elif task['deadline_text'] %}
+              <span class="pill pill-soft">{{ task['deadline_text'] }}</span>
+            {% endif %}
+            {% if task['submitted'] %}
+              <span class="pill">На проверке</span>
+            {% else %}
+              <span class="pill pill-soft">В работе</span>
+            {% endif %}
+          </div>
+          <h3>{{ task['title'] }}</h3>
+          <div class="button-row">
+            <a class="button button-secondary" href="{{ url_for('task_view', task_id=task['id']) }}">Подробнее</a>
+            {% if not task['submitted'] %}
+              <form method="post" action="{{ url_for('drop_task', task_id=task['id']) }}">
+                <button class="button button-secondary" type="submit">Отказаться</button>
+              </form>
+            {% endif %}
+            {% if user['is_head'] %}
+              <form method="post" action="{{ url_for('complete_task', task_id=task['id']) }}">
+                <button class="button" type="submit">Выполнено</button>
+              </form>
+            {% elif not task['submitted'] %}
+              <a class="button" href="{{ url_for('submit_task', task_id=task['id']) }}">На проверку</a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
   {% else %}
-    <p>У вас пока нет задач</p>
+    <div class="empty-state">У вас пока нет активных дел. Можно выбрать что-то на главной странице.</div>
   {% endif %}
-  <p><a href="{{ url_for('main') }}">Назад</a></p>
-</div>
+</section>
 {% endblock %}

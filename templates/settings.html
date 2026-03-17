@@ -1,26 +1,54 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Настройки</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-    <h2>Настройки профиля</h2>
-
-    <form method="POST">
-        <label>Выберите цвет профиля:</label><br>
-        <div style="display: flex; gap: 10px; margin: 10px 0;">
-            <label><input type="radio" name="color" value="#f9c6c9" {% if color == '#f9c6c9' %}checked{% endif %}> <span style="background-color:#f9c6c9;width:30px;height:30px;display:inline-block;border-radius:50%;"></span></label>
-            <label><input type="radio" name="color" value="#c6e2f9" {% if color == '#c6e2f9' %}checked{% endif %}> <span style="background-color:#c6e2f9;width:30px;height:30px;display:inline-block;border-radius:50%;"></span></label>
-            <label><input type="radio" name="color" value="#d3f9c6" {% if color == '#d3f9c6' %}checked{% endif %}> <span style="background-color:#d3f9c6;width:30px;height:30px;display:inline-block;border-radius:50%;"></span></label>
-            <label><input type="radio" name="color" value="#f9e6c6" {% if color == '#f9e6c6' %}checked{% endif %}> <span style="background-color:#f9e6c6;width:30px;height:30px;display:inline-block;border-radius:50%;"></span></label>
+{% extends 'base.html' %}
+{% block title %}Настройки{% endblock %}
+{% block content %}
+<section class="dashboard-grid">
+  <div class="card">
+    <span class="eyebrow">Профиль</span>
+    <h2>Настройки</h2>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="color" value="{{ user['color'] or '#a8e05f' }}">
+      <div>
+        <label class="field-label">Цвет профиля</label>
+        <div class="color-picker">
+          {% for color in colors %}
+            <button
+              type="button"
+              class="color-circle {% if color == user['color'] %}color-selected{% endif %}"
+              data-color="{{ color }}"
+              style="--profile-color: {{ color }}"
+              aria-label="Выбрать цвет {{ color }}"
+            ></button>
+          {% endfor %}
         </div>
+      </div>
 
-        <button type="submit">Сохранить</button>
+      <button class="button" type="submit">Сохранить настройки</button>
     </form>
+  </div>
 
-    <br>
-    <a href="{{ url_for('main') }}">Назад</a>
-</body>
-</html>
+  <div class="card">
+    <span class="eyebrow">Прогресс</span>
+    <h2>Ближайшая награда</h2>
+    {% if next_achievement %}
+      <div class="detail-box detail-box--large">
+        <span>Следующая цель</span>
+        <strong>{{ next_achievement['title'] }}</strong>
+        <small>Откроется на уровне {{ next_achievement['target_level'] }}</small>
+      </div>
+    {% else %}
+      <div class="empty-state">Все текущие личные достижения уже открыты или еще не созданы.</div>
+    {% endif %}
+
+    {% if achievements %}
+      <div class="achievement-grid compact-grid">
+        {% for achievement in achievements %}
+          <article class="achievement-card {% if achievement['unlocked'] %}achievement-card--unlocked{% endif %}">
+            <span class="pill">Уровень {{ achievement['target_level'] }}</span>
+            <h3>{{ achievement['title'] }}</h3>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

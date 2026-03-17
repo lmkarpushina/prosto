@@ -1,12 +1,16 @@
 {% extends 'base.html' %}
+{% block title %}Войти в семью{% endblock %}
 {% block content %}
-<div class="box">
-  <h2>Присоединиться к семье</h2>
-  <form method="post">
-    <input class="form-input" type="number" name="family_id" placeholder="ID семьи" required><br>
-    <button type="submit">Присоединиться</button>
-  </form>
-  <p class="small">Попросите у главы семьи ID (число).</p>
-  <p><a href="{{ url_for('choose_family') }}">Назад</a></p>
-</div>
+<section class="centered-panel">
+  <div class="card form-card">
+    <span class="eyebrow">Код семьи</span>
+    <h2>Присоединиться к семье</h2>
+    <form method="post" class="form-grid">
+      <input class="form-input" type="number" name="family_id" placeholder="Введите код семьи" required>
+      <button class="button" type="submit">Присоединиться</button>
+      <a class="button button-secondary" href="{{ url_for('choose_family') }}">Назад</a>
+    </form>
+    <p class="muted">Код семьи можно посмотреть в разделе «Семья» у одного из глав семьи.</p>
+  </div>
+</section>
 {% endblock %}

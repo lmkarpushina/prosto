@@ -1,10 +1,15 @@
 {% extends 'base.html' %}
+{% block title %}Создать семью{% endblock %}
 {% block content %}
-<div class="box">
-  <h2>Создать семью</h2>
-  <form method="post">
-    <p><button type="submit">Создать семью</button></p>
-  </form>
-  <p><a href="{{ url_for('choose_family') }}">Назад</a></p>
-</div>
+<section class="centered-panel">
+  <div class="card form-card">
+    <span class="eyebrow">Новая семья</span>
+    <h2>Создать семью</h2>
+    <p class="lead compact">После создания вы автоматически станете первым главой семьи и сможете добавлять дела.</p>
+    <form method="post" class="form-grid">
+      <button class="button" type="submit">Создать семью</button>
+      <a class="button button-secondary" href="{{ url_for('choose_family') }}">Назад</a>
+    </form>
+  </div>
+</section>
 {% endblock %}

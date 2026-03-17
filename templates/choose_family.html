@@ -1,11 +1,15 @@
 {% extends 'base.html' %}
+{% block title %}Выбор семьи{% endblock %}
 {% block content %}
-<div class="box">
-  <h2>Создать или присоединиться к семье</h2>
-  <p>
-    <a href="{{ url_for('create_family') }}"><button>Создать семью</button></a>
-    <a href="{{ url_for('join_family') }}"><button>Войти в семью</button></a>
-  </p>
-  <p><a href="{{ url_for('logout') }}">Выйти</a></p>
-</div>
+<section class="centered-panel">
+  <div class="card form-card">
+    <span class="eyebrow">Старт</span>
+    <h2>Выберите семейное пространство</h2>
+    <p class="lead compact">Можно создать новую семью или присоединиться по коду.</p>
+    <div class="button-row">
+      <a class="button" href="{{ url_for('create_family') }}">Создать семью</a>
+      <a class="button button-secondary" href="{{ url_for('join_family') }}">Войти по коду</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

@@ -1,9 +1,83 @@
 {% extends 'base.html' %}
+{% block title %}Питомец{% endblock %}
 {% block content %}
-<div class="box">
-  <h2>Твой питомец</h2>
-  <p>Уровень питомца: {{ user['pet_level'] }}</p>
-  <p>Баллы: {{ user['points'] }}</p>
-  <p><a href="{{ url_for('main') }}"><button>Назад</button></a></p>
-</div>
+<section class="dashboard-grid">
+  <div class="card pet-card pet-card--large">
+    <span class="eyebrow">Эволюция</span>
+    <div class="pet-scene {{ pet_stage['css'] }}">
+      <div class="pet-orb">
+        <span class="pet-emoji">{{ pet_stage['emoji'] }}</span>
+      </div>
+    </div>
+    <h2>{{ pet_stage['name'] }}</h2>
+    <p class="lead compact">{{ pet_stage['subtitle'] }}</p>
+    <div class="pet-progress pet-progress--wide">
+      <div class="pet-progress__head">
+        <strong>До уровня {{ user['progress']['level'] + 1 }}</strong>
+        <span>{{ user['progress']['points_into_level'] }}/10 баллов</span>
+      </div>
+      <div class="pet-progress__bar">
+        <span style="width: {{ user['progress']['progress_percent'] }}%"></span>
+      </div>
+      <div class="pet-progress__meta">
+        <span>Чтобы перейти на новый уровень, нужно заработать 10 баллов</span>
+        <span>Осталось: {{ user['progress']['points_to_next_level'] }} баллов</span>
+      </div>
+      <div class="pet-progress__meta">
+        <span>Питомец меняется каждые 3 уровня</span>
+        {% if pet_stage['next_stage_name'] %}
+          <span>Следующая форма: {{ pet_stage['next_stage_name'] }} через {{ pet_stage['levels_to_next_stage'] }} ур.</span>
+        {% else %}
+          <span>У вас уже последняя форма питомца</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card">
+        <strong>{{ user['pet_level'] }}</strong>
+        <span>Текущий уровень</span>
+      </div>
+      <div class="stat-card">
+        <strong>{{ user['points'] }}</strong>
+        <span>Баллов</span>
+      </div>
+      <div class="stat-card">
+        <strong>{{ unlocked_achievements|length }}</strong>
+        <span>Наград открыто</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Награды</span>
+    <h2>Открытые достижения</h2>
+    {% if unlocked_achievements %}
+      <div class="achievement-grid compact-grid">
+        {% for achievement in unlocked_achievements %}
+          <article class="achievement-card achievement-card--unlocked">
+            <span class="pill">Уровень {{ achievement['target_level'] }}</span>
+            <h3>{{ achievement['title'] }}</h3>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">Пока нет открытых достижений. Выполните несколько дел, чтобы вырастить питомца.</div>
+    {% endif %}
+  </div>
+</section>
+
+{% if pending_achievements %}
+<section class="card">
+  <span class="eyebrow">Дальше</span>
+  <h2>Что ждет впереди</h2>
+  <div class="achievement-grid">
+    {% for achievement in pending_achievements %}
+      <article class="achievement-card">
+        <span class="pill">Уровень {{ achievement['target_level'] }}</span>
+        <h3>{{ achievement['title'] }}</h3>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

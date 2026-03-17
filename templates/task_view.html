@@ -1,13 +1,54 @@
 {% extends 'base.html' %}
+{% block title %}Дело{% endblock %}
 {% block content %}
-<div class="box">
-  <h2>{{ task['title'] }}</h2>
-  <p><b>Баллы:</b> {{ task['points'] }}</p>
-  <p><b>Дедлайн:</b> {{ task['deadline_text'] or '—' }}</p>
-  <p><b>Назначена:</b> {{ task['assigned_to'] or 'никому' }}</p>
-  {% if not task['assigned_to'] %}
-    <p><a href="{{ url_for('take_task', task_id=task['id']) }}"><button>Приступить к выполнению</button></a></p>
-  {% endif %}
-  <p><a href="{{ url_for('main') }}">Назад</a></p>
-</div>
+<section class="centered-panel">
+  <div class="card form-card wide">
+    <span class="eyebrow">Карточка дела</span>
+    <h2>{{ task['title'] }}</h2>
+    <div class="details-grid">
+      <div class="detail-box">
+        <span>Баллы</span>
+        <strong>{{ task['points'] }}</strong>
+      </div>
+      <div class="detail-box">
+        <span>Дедлайн</span>
+        <strong>
+          {% if task['deadline_ts'] %}
+            <span data-countdown="{{ task['deadline_ts'] }}">Считаем время...</span>
+          {% else %}
+            {{ task['deadline_text'] or 'Без срока' }}
+          {% endif %}
+        </strong>
+      </div>
+      <div class="detail-box">
+        <span>Создал</span>
+        <strong>{{ task['created_by'] or 'Глава семьи' }}</strong>
+      </div>
+      <div class="detail-box">
+        <span>Исполнитель</span>
+        <strong>{{ task['assigned_to'] or 'Пока никто' }}</strong>
+      </div>
+      <div class="detail-box">
+        <span>Статус</span>
+        <strong>
+          {% if task['done'] %}
+            Завершено
+          {% elif task['submitted'] %}
+            На проверке
+          {% elif task['assigned_to'] %}
+            В работе
+          {% else %}
+            Свободно
+          {% endif %}
+        </strong>
+      </div>
+    </div>
+    <div class="button-row">
+      {% if not task['assigned_to'] and not task['done'] %}
+        <a class="button" href="{{ url_for('take_task', task_id=task['id']) }}">Взять это дело</a>
+      {% endif %}
+      <a class="button button-secondary" href="{{ url_for('main') }}">Назад</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

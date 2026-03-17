@@ -1,10 +1,29 @@
 {% extends 'base.html' %}
+{% block title %}Prosto{% endblock %}
 {% block content %}
-<div class="box">
-  <h2>Добро пожаловать в Семейный помощник</h2>
-  <p>
-    <a href="{{ url_for('register') }}"><button>Регистрация</button></a>
-    <a href="{{ url_for('login') }}"><button>Вход</button></a>
-  </p>
-</div>
+<section class="hero hero--welcome">
+  <div class="card hero-copy">
+    <span class="eyebrow">Семейный помощник</span>
+    <h1>Prosto помогает держать домашние дела в порядке</h1>
+    <p class="lead">Задачи, уровни и награды в одном аккуратном пространстве.</p>
+    <div class="welcome-points">
+      <span class="welcome-chip">Дела</span>
+      <span class="welcome-chip">Уровни</span>
+      <span class="welcome-chip">Награды</span>
+    </div>
+    <div class="button-row">
+      <a class="button" href="{{ url_for('register') }}">Создать аккаунт</a>
+      <a class="button button-secondary" href="{{ url_for('login') }}">Войти</a>
+    </div>
+  </div>
+  <div class="card hero-pet hero-pet--welcome">
+    <div class="pet-scene pet-stage-2">
+      <div class="pet-orb">
+        <span class="pet-emoji">🐥</span>
+      </div>
+    </div>
+    <h3>Спокойный старт</h3>
+    <p>Начните с простых задач и постепенно открывайте новые уровни.</p>
+  </div>
+</section>
 {% endblock %}

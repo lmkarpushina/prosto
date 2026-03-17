@@ -2,19 +2,53 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>Семейный помощник</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Карпушина Елизавета">
+  <meta name="copyright" content="Карпушина Елизавета">
+  <meta name="creator" content="Карпушина Елизавета">
+  <title>{% block title %}Prosto{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='main.js') }}" defer></script>
 </head>
-<body>
+<body
+  style="
+    --bg: {{ theme['bg'] }};
+    --bg-deep: {{ theme['bg_deep'] }};
+    --surface: {{ theme['surface'] }};
+    --accent: {{ theme['accent'] }};
+    --accent-strong: {{ theme['accent_strong'] }};
+    --accent-soft: {{ theme['accent_soft'] }};
+    --line: {{ theme['line'] }};
+    --shadow-tint: {{ theme['shadow'] }};
+  "
+>
+  <div class="page-shell"></div>
   <div class="container">
-    {% with messages = get_flashed_messages() %}
-      {% if messages %}
-        <div class="flash box">
-          {% for m in messages %}<div>{{ m }}</div>{% endfor %}
+    <header class="site-header">
+      <a class="brand" href="{{ url_for('main') if session.get('user') else url_for('index') }}">
+        <span class="brand-badge">P</span>
+        <span>
+          <strong>Prosto</strong>
+          <small>Семейные дела, уровни и награды</small>
+        </span>
+      </a>
+      {% if session.get('user') %}
+      <nav class="nav">
+        <a href="{{ url_for('main') }}">Главная</a>
+        <a href="{{ url_for('my_tasks') }}">Мои дела</a>
+        <a href="{{ url_for('pet') }}">Питомец</a>
+        <a href="{{ url_for('family_menu') }}">Семья</a>
+        <a href="{{ url_for('settings') }}">Настройки</a>
+        <div class="nav-actions">
+          <button type="button" class="nav-toggle" data-logout-toggle>Выйти</button>
+          <a href="{{ url_for('logout') }}" class="nav-confirm" data-logout-confirm hidden>Подтвердить выход</a>
         </div>
+      </nav>
       {% endif %}
-    {% endwith %}
+    </header>
+
+    {% with _messages = get_flashed_messages() %}{% endwith %}
+
     {% block content %}{% endblock %}
   </div>
 </body>
